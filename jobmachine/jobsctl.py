@@ -60,9 +60,9 @@ MIN_COVERAGE = 60  # percent; below this = rewrite before submitting
 # ---------------------------------------------------------------- config gates
 
 TITLE_INCLUDE = re.compile(
-    r"(sdr|bdr|sales development|business development"
-    r"|account executive|account manager|inside sales"
-    r"|sales (?:rep|representative|associate|specialist|coordinator)"
+    # 2026-12-10 (Mitchell): SDR/BDR/business development rep/AE quota-sales titles removed;
+    # they are now in TITLE_EXCLUDE. account manager kept.
+    r"(account manager"
     r"|customer success|client success|customer experience"
     r"|implementation|onboarding|enablement"
     r"|revenue operations|rev ?ops|sales operations|sales ops"
@@ -70,6 +70,7 @@ TITLE_INCLUDE = re.compile(
     r"|growth (?:ops|operations|associate|analyst|marketing|engineer)"
     r"|marketing operations|marketing ops|marketing engineer"
     r"|ai (?:operations|ops|engineer|automation)|applied ai|agent engineer"
+    r"|deployment (?:engineer|strategist|specialist|consultant)|ai deployment|technical account manager"
     r"|forward[- ]deployed|solutions? (?:engineer|architect|consultant|associate|specialist)"
     r"|email deliverability|deliverability|email infrastructure"
     r"|lifecycle marketing|marketing automation|campaign operations"
@@ -81,7 +82,11 @@ TITLE_INCLUDE = re.compile(
 TITLE_EXCLUDE = re.compile(
     r"(senior|\bsr\.?\b|staff|principal|director|vice president|\bvp\b"
     r"|head of|chief|intern(ship)?\b|\bii\b|\biii\b|\biv\b"
-    r"|\bmanager\b|\blead\b|research|\bphd\b|nurse|\brn\b|licensed|\bnp\b)",
+    r"|(?<!technical account )\bmanager\b|\blead\b|research|\bphd\b|nurse|\brn\b|licensed|\bnp\b"
+    # 2026-12-10 (Mitchell): never BDR/SDR; no AE quota-sales roles
+    r"|\bsdr\b|\bbdr\b|sales development|business development (?:rep\b|representative|associate)"
+    r"|account executive|\bae\b|inside sales"
+    r"|sales (?:rep\b|representative|associate|specialist|coordinator))",
     re.I,
 )
 
@@ -396,7 +401,9 @@ def bucket(title: str) -> str:
     for pat, name in [
         (r"gtm engineer|gtm systems|revenue systems|growth engineer|marketing engineer", "F1 GTM Eng"),
         (r"forward[- ]deployed|solutions? (?:engineer|architect)|ai engineer|applied ai"
-         r"|ai automation|agent engineer|ai (?:operations|ops)", "F2 AI/FDE"),
+         r"|ai automation|agent engineer|ai (?:operations|ops)"
+         r"|ai implementation|implementation engineer|deployment (?:engineer|strategist|specialist|consultant)"
+         r"|ai deployment|technical account manager", "F2 AI/FDE"),
         (r"deliverability|email infrastructure|lifecycle marketing|marketing automation"
          r"|campaign operations", "F3 Lifecycle"),
         (r"revenue operations|rev ?ops|sales operations|sales ops|marketing op"
@@ -418,9 +425,9 @@ def bucket(title: str) -> str:
 # Family 6 (health-tech GTM) is family 1/4 at a healthcare company: it is
 # scored through HEALTHCARE_HINTS in prior_score, not as a separate bucket.
 BUCKET_WEIGHT = {
-    "F1 GTM Eng": 12, "F2 AI/FDE": 11, "F3 Lifecycle": 10, "F4 RevOps": 10,
-    "SDR/BDR": 8, "Implementation": 7, "CS": 7, "Solutions": 7, "Enablement": 6,
-    "Sales": 5, "AE": 4, "F5 HC Admin": 3, "Other": 0,
+    "F1 GTM Eng": 12, "F2 AI/FDE": 14, "F3 Lifecycle": 10, "F4 RevOps": 10,
+    "SDR/BDR": 0, "Implementation": 12, "CS": 7, "Solutions": 7, "Enablement": 6,
+    "Sales": 5, "AE": 0, "F5 HC Admin": 3, "Other": 0,
 }
 OPS_BUCKETS = {"F1 GTM Eng", "F2 AI/FDE", "F3 Lifecycle", "F4 RevOps", "Solutions"}
 

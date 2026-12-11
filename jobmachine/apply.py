@@ -155,7 +155,8 @@ def save_json(path, obj):
 
 
 def resume_for(master: str) -> Path:
-    names = {"a": ["Mitchell_Nicholas_Resume_GTM_Engineer.pdf", "Mitchell_Nicholas_GTM_Engineer.pdf"],
+    # 2026-12-10: new AI Implementation resume replaces the GTM Engineer resume for master A.
+    names = {"a": ["Mitchell_Nicholas_Resume_AI_Implementation.pdf"],
              "b": ["Mitchell_Nicholas_Resume_Healthcare_GTM.pdf", "Mitchell_Nicholas_Healthcare_GTM.pdf"]}
     for d in (ROOT / "resumes", PRIVATE / "out"):
         for n in names[master]:
